@@ -1,4 +1,3 @@
-
 package com.libratrack.repository;
 
 import java.io.IOException;
@@ -19,6 +18,8 @@ import com.libratrack.model.Staff;
 import com.libratrack.model.Student;
 
 public class CsvLoanRepository implements LoanRepository {
+
+    private static final int CSV_FIELD_COUNT = 17;
 
     private final List<Loan> loans = new ArrayList<>();
     private final Path filePath;
@@ -142,7 +143,7 @@ public class CsvLoanRepository implements LoanRepository {
                 String[] data = line.split(
                         ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
 
-                if (data.length != 17) {
+                if (data.length != CSV_FIELD_COUNT) {
                     continue;
                 }
 

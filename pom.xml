@@ -17,10 +17,10 @@
         <mockito.version>5.15.2</mockito.version>
         <jacoco.version>0.8.12</jacoco.version>
         <checkstyle.version>3.6.0</checkstyle.version>
+        <pmd.version>3.26.0</pmd.version>
     </properties>
 
     <dependencies>
-
         <!-- JavaFX GUI -->
         <dependency>
             <groupId>org.openjfx</groupId>
@@ -43,7 +43,6 @@
             <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
-
     </dependencies>
 
     <build>
@@ -127,7 +126,31 @@
                 </configuration>
             </plugin>
 
+            <!-- PMD Static Code Analysis -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>${pmd.version}</version>
+                <configuration>
+                    <targetJdk>21</targetJdk>
+                    <rulesets>
+                        <ruleset>category/java/bestpractices.xml</ruleset>
+                        <ruleset>category/java/errorprone.xml</ruleset>
+                    </rulesets>
+                    <failOnViolation>true</failOnViolation>
+                    <printFailingErrors>true</printFailingErrors>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>pmd-analysis</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>pmd</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
         </plugins>
     </build>
-
 </project>
