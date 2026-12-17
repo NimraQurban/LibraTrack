@@ -1,7 +1,6 @@
-
 package com.libratrack.model;
 
-public abstract class Person {
+public class Person {
 
     private String personId;
     private String name;
@@ -10,6 +9,7 @@ public abstract class Person {
 
     public Person(String personId, String name,
                   String email, String phone) {
+
         this.personId = personId;
         this.name = name;
         this.email = email;
