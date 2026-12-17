@@ -21,9 +21,14 @@ import com.libratrack.model.Student;
 public class CsvLoanRepository implements LoanRepository {
 
     private final List<Loan> loans = new ArrayList<>();
-    private final Path filePath = Paths.get("data", "loans.csv");
+    private final Path filePath;
 
     public CsvLoanRepository() {
+        this(Paths.get("data", "loans.csv"));
+    }
+
+    public CsvLoanRepository(Path filePath) {
+        this.filePath = filePath;
         loadLoans();
     }
 
@@ -125,87 +130,87 @@ public class CsvLoanRepository implements LoanRepository {
         }
     }
 
-
-private void loadLoans() {
-    if (!Files.exists(filePath)) {
-        return;
-    }
-
-    try {
-        for (String line : Files.readAllLines(
-                filePath, StandardCharsets.UTF_8)) {
-
-            String[] data = line.split(
-                    ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
-
-            if (data.length != 17) {
-                continue;
-            }
-
-            Book book = new Book(
-                    uncsv(data[1]),
-                    uncsv(data[2]),
-                    uncsv(data[3]),
-                    uncsv(data[4]),
-                    uncsv(data[5])
-            );
-
-            book.setAvailable(Boolean.parseBoolean(data[6]));
-
-            String type = uncsv(data[7]);
-            String id = uncsv(data[8]);
-            String name = uncsv(data[9]);
-            String email = uncsv(data[10]);
-            String phone = uncsv(data[11]);
-            String extra1 = uncsv(data[12]);
-            String extra2 = uncsv(data[13]);
-
-            Person person;
-
-            switch (type) {
-                case "Student":
-                    person = new Student(
-                            id, name, email, phone,
-                            extra1, extra2);
-                    break;
-
-                case "Faculty":
-                    person = new Faculty(
-                            id, name, email, phone,
-                            extra1, extra2);
-                    break;
-
-                case "Staff":
-                    person = new Staff(
-                            id, name, email, phone,
-                            extra1, extra2);
-                    break;
-
-                default:
-                    continue;
-            }
-
-            Loan loan = new Loan(
-                    uncsv(data[0]),
-                    book,
-                    person,
-                    LocalDate.parse(data[14]),
-                    LocalDate.parse(data[15])
-            );
-
-            if (!data[16].isBlank()) {
-                loan.setReturnDate(LocalDate.parse(data[16]));
-            }
-
-            loans.add(loan);
+    private void loadLoans() {
+        if (!Files.exists(filePath)) {
+            return;
         }
 
-    } catch (IOException e) {
-        throw new IllegalStateException(
-                "Unable to load loans CSV file.", e);
-    }
-}
+        try {
+            for (String line : Files.readAllLines(
+                    filePath, StandardCharsets.UTF_8)) {
 
+                String[] data = line.split(
+                        ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+
+                if (data.length != 17) {
+                    continue;
+                }
+
+                Book book = new Book(
+                        uncsv(data[1]),
+                        uncsv(data[2]),
+                        uncsv(data[3]),
+                        uncsv(data[4]),
+                        uncsv(data[5])
+                );
+
+                book.setAvailable(
+                        Boolean.parseBoolean(data[6]));
+
+                String type = uncsv(data[7]);
+                String id = uncsv(data[8]);
+                String name = uncsv(data[9]);
+                String email = uncsv(data[10]);
+                String phone = uncsv(data[11]);
+                String extra1 = uncsv(data[12]);
+                String extra2 = uncsv(data[13]);
+
+                Person person;
+
+                switch (type) {
+                    case "Student":
+                        person = new Student(
+                                id, name, email, phone,
+                                extra1, extra2);
+                        break;
+
+                    case "Faculty":
+                        person = new Faculty(
+                                id, name, email, phone,
+                                extra1, extra2);
+                        break;
+
+                    case "Staff":
+                        person = new Staff(
+                                id, name, email, phone,
+                                extra1, extra2);
+                        break;
+
+                    default:
+                        continue;
+                }
+
+                Loan loan = new Loan(
+                        uncsv(data[0]),
+                        book,
+                        person,
+                        LocalDate.parse(data[14]),
+                        LocalDate.parse(data[15])
+                );
+
+                if (!data[16].isBlank()) {
+                    loan.setReturnDate(
+                            LocalDate.parse(data[16]));
+                }
+
+                loans.add(loan);
+            }
+
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Unable to load loans CSV file.", e);
+        }
+    }
 
     private String csv(String value) {
         String safeValue = value == null ? "" : value;

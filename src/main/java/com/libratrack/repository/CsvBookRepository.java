@@ -15,9 +15,15 @@ import com.libratrack.model.Book;
 public class CsvBookRepository implements BookRepository {
 
     private final List<Book> books = new ArrayList<>();
-    private final Path filePath = Paths.get("data", "books.csv");
+    private final Path filePath;
 
     public CsvBookRepository() {
+        this(Paths.get("data", "books.csv"));
+    }
+
+    // Constructor for isolated testing
+    public CsvBookRepository(Path filePath) {
+        this.filePath = filePath;
         loadBooks();
     }
 
@@ -65,12 +71,12 @@ public class CsvBookRepository implements BookRepository {
 
             for (Book book : books) {
                 lines.add(
-                    csv(book.getBookId()) + ","
-                    + csv(book.getTitle()) + ","
-                    + csv(book.getAuthor()) + ","
-                    + csv(book.getIsbn()) + ","
-                    + csv(book.getCategory()) + ","
-                    + book.isAvailable()
+                        csv(book.getBookId()) + ","
+                        + csv(book.getTitle()) + ","
+                        + csv(book.getAuthor()) + ","
+                        + csv(book.getIsbn()) + ","
+                        + csv(book.getCategory()) + ","
+                        + book.isAvailable()
                 );
             }
 
@@ -82,42 +88,39 @@ public class CsvBookRepository implements BookRepository {
         }
     }
 
-
-private void loadBooks() {
-    if (!Files.exists(filePath)) {
-        return;
-    }
-
-    try {
-        for (String line : Files.readAllLines(
-                filePath, StandardCharsets.UTF_8)) {
-
-            String[] data = line.split(
-                    ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
-
-            if (data.length != 6) {
-                continue;
-            }
-
-            Book book = new Book(
-                    uncsv(data[0]),
-                    uncsv(data[1]),
-                    uncsv(data[2]),
-                    uncsv(data[3]),
-                    uncsv(data[4])
-            );
-
-            book.setAvailable(Boolean.parseBoolean(data[5]));
-
-            books.add(book);
+    private void loadBooks() {
+        if (!Files.exists(filePath)) {
+            return;
         }
 
-    } catch (IOException e) {
-        throw new IllegalStateException(
-                "Unable to load books CSV file.", e);
-    }
-}
+        try {
+            for (String line : Files.readAllLines(
+                    filePath, StandardCharsets.UTF_8)) {
 
+                String[] data = line.split(
+                        ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+
+                if (data.length != 6) {
+                    continue;
+                }
+
+                Book book = new Book(
+                        uncsv(data[0]),
+                        uncsv(data[1]),
+                        uncsv(data[2]),
+                        uncsv(data[3]),
+                        uncsv(data[4])
+                );
+
+                book.setAvailable(Boolean.parseBoolean(data[5]));
+                books.add(book);
+            }
+
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Unable to load books CSV file.", e);
+        }
+    }
 
     private String csv(String value) {
         String safeValue = value == null ? "" : value;

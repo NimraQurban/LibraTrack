@@ -15,9 +15,15 @@ import com.libratrack.model.Student;
 public class CsvStudentRepository implements StudentRepository {
 
     private final List<Student> students = new ArrayList<>();
-    private final Path filePath = Paths.get("data", "students.csv");
+    private final Path filePath;
 
     public CsvStudentRepository() {
+        this(Paths.get("data", "students.csv"));
+    }
+
+    // Constructor for isolated testing
+    public CsvStudentRepository(Path filePath) {
+        this.filePath = filePath;
         loadStudents();
     }
 
@@ -55,12 +61,12 @@ public class CsvStudentRepository implements StudentRepository {
 
             for (Student student : students) {
                 lines.add(
-                    csv(student.getPersonId()) + ","
-                    + csv(student.getName()) + ","
-                    + csv(student.getEmail()) + ","
-                    + csv(student.getPhone()) + ","
-                    + csv(student.getRollNumber()) + ","
-                    + csv(student.getDepartment())
+                        csv(student.getPersonId()) + ","
+                        + csv(student.getName()) + ","
+                        + csv(student.getEmail()) + ","
+                        + csv(student.getPhone()) + ","
+                        + csv(student.getRollNumber()) + ","
+                        + csv(student.getDepartment())
                 );
             }
 
