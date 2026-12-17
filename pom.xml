@@ -137,7 +137,7 @@
                         <ruleset>category/java/bestpractices.xml</ruleset>
                         <ruleset>category/java/errorprone.xml</ruleset>
                     </rulesets>
-                    <failOnViolation>false</failOnViolation>
+                    <failOnViolation>true</failOnViolation>
                     <printFailingErrors>true</printFailingErrors>
                 </configuration>
                 <executions>
